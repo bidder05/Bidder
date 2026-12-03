@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d2b22">
+<title>Coin Bidding Game</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;font-family:system-ui,sans-serif;color:#f4f1e6;text-align:center;background:radial-gradient(ellipse at 50% 0,#217a54,#0d2b22 65%) fixed}
+main{max-width:480px;margin:0 auto;padding:14px 14px 28px}
+h1{font-size:28px;margin:8px 0;color:#ffd54a;text-shadow:0 2px 0 #0006}
+button,input{font:inherit;border:0;border-radius:14px;padding:12px;width:100%;margin:6px 0}
+button{background:linear-gradient(#ffd54a,#e0a100);color:#4a3000;font-weight:800;font-size:18px;min-height:54px;box-shadow:0 4px 0 #8a5a00}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #8a5a00}
+button:disabled{background:#3b4a43;color:#8a9a92;box-shadow:none}
+button.alt{background:#ffffff1a;color:#f4f1e6;box-shadow:none}
+input{background:#0006;color:#fff;text-align:center;font-size:30px;letter-spacing:8px;text-transform:uppercase;border:2px solid #fff3}
+.dim{color:#a9c4b8}.err{color:#ff8a8a;min-height:1.4em}
+#net{background:#b45309;border-radius:10px;padding:6px;margin-bottom:8px}
+.logo{font-size:64px}
+details{background:#0004;border-radius:12px;padding:8px 12px;margin-top:14px;text-align:left;font-size:14px;line-height:1.5}
+summary{cursor:pointer;font-weight:700}
+.code{font-size:64px;font-weight:900;letter-spacing:10px;color:#ffd54a;margin:14px 0}
+.top{display:flex;justify-content:space-between;font-size:14px;color:#a9c4b8}
+.bar{height:6px;background:#0005;border-radius:3px;margin:6px 0 12px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:#ffd54a;transition:width .4s}
+.panels{display:flex;gap:10px}
+.panel{flex:1;background:#0005;border:2px solid #fff1;border-radius:16px;padding:8px}
+.panel.turn{border-color:#ffd54a;box-shadow:0 0 14px #ffd54a66}
+.panel small{display:block;letter-spacing:1px;color:#a9c4b8;font-size:12px}
+.score{font-size:40px;font-weight:900;line-height:1.1}
+.pips i{display:inline-block;width:12px;height:12px;border-radius:50%;background:#ffffff26;margin:2px 3px}
+.pips i.on{background:#ff5d5d}
+#stage{margin:14px 0 8px;min-height:240px}
+#ring{position:relative;width:120px;height:120px;margin:0 auto}
+#ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+#ring circle{fill:none;stroke-width:8}
+#ring .bg{stroke:#0006}
+#arc{stroke:#4ade80;stroke-linecap:round;stroke-dasharray:283;transition:stroke-dashoffset .2s linear}
+#arc.low{stroke:#ff5d5d}#arc.wait{stroke:#60a5fa}
+#num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:900}
+#msg{font-size:22px;font-weight:800;margin:10px 0 2px}
+#msg.mine{color:#4ade80;animation:pulse 1s infinite}
+#sub{color:#a9c4b8;font-size:15px;min-height:1.3em}
+#reveal{margin:8px 0;font-size:16px;font-weight:700;min-height:1.3em}
+.coin,#coins button{background:radial-gradient(circle at 32% 26%,#fff6c2,#f5b301 48%,#b37700);color:#5a3a00;border:3px solid #ffe08a;border-radius:50%;font-weight:900}
+.coin{display:flex;align-items:center;justify-content:center}
+.token{position:relative;width:88px;height:88px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:conic-gradient(#7c3aed,#22d3ee,#7c3aed,#22d3ee,#7c3aed);box-shadow:0 5px 0 #3b1d8a,0 8px 18px #000a;animation:pop .6s}
+.token::before{content:"";position:absolute;inset:7px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#4c1d95,#1e1b4b);border:2px dashed #fff6}
+.token i{position:absolute;top:-9px;font-style:normal;font-size:20px;color:#ffd54a;text-shadow:0 1px 3px #000}
+.token .coin{position:relative;width:46px;height:46px;font-size:22px;box-shadow:0 2px 0 #8a5a00}
+.token.you{filter:drop-shadow(0 0 12px #4ade80)}.token.opp{filter:drop-shadow(0 0 12px #ff8a5d)}
+.bump{animation:bump .7s}
+@keyframes bump{50%{transform:scale(1.6);color:#ffd54a}}
+#coins{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:14px 10px;margin:14px 0 10px}
+#coins button{aspect-ratio:1;font-size:24px;padding:0;margin:0;min-height:0;box-shadow:0 4px 0 #8a5a00,0 6px 10px #0006;transition:transform .12s}
+#coins button.sel{transform:translateY(-9px) scale(1.1);box-shadow:0 0 0 4px #fff9,0 0 20px #ffd54a}
+#coins button:disabled{filter:grayscale(.7) brightness(.65)}
+#end{position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;padding:20px;animation:fade .4s}
+#card{background:#12392c;border:2px solid #ffd54a;border-radius:20px;padding:24px;width:100%;max-width:340px}
+#emoji{font-size:72px}
+@keyframes pulse{50%{opacity:.6}}
+@keyframes pop{0%{transform:scale(0) rotate(-120deg)}70%{transform:scale(1.2)}100%{transform:scale(1)}}
+@keyframes fade{from{opacity:0}}
+</style></head><body><main>
+<div id="net">Connecting…</div>
+
+<section id="lobby" hidden>
+  <div class="logo">🪙</div>
+  <h1>Coin Bidding Game</h1>
+  <p class="dim">Outbid your friend over 21 rounds.</p>
+  <button id="create">Create a new game</button>
+  <p class="dim">or join with a code</p>
+  <input id="join" maxlength="4" placeholder="CODE" autocapitalize="characters" autocomplete="off">
+  <button id="joinBtn" class="alt">Join game</button>
+  <p id="err" class="err"></p>
+  <details><summary>How to play</summary>
+    Each round, one token is up for grabs. Secretly pick one of your coins to bid. The higher coin wins the token, and every coin can be used only once. The first bidder swaps every round (after a tie, the same player goes first again), and a tie is won by the first bidder. You have 20 seconds per bid. If time runs out, your smallest coin is played and it counts as a skip. A 5th skip loses the game. After round 21, the most tokens wins.
+  </details>
+</section>
+
+<section id="wait" hidden>
+  <h1>Invite your friend</h1>
+  <div class="code" id="code"></div>
+  <button id="share">Share invite link</button>
+  <p class="dim">Waiting for your friend to join…</p>
+</section>
+
+<section id="game" hidden>
+  <div class="top"><span id="who"></span><span id="round"></span></div>
+  <div class="bar"><i id="prog"></i></div>
+  <div class="panels">
+    <div class="panel" id="pY"><small>YOU</small><div class="score" id="tkY">0</div><small>tokens</small><div class="pips" id="skY"></div><small>skips</small></div>
+    <div class="panel" id="pO"><small>OPPONENT</small><div class="score" id="tkO">0</div><small>tokens</small><div class="pips" id="skO"></div><small>skips</small></div>
+  </div>
+  <div id="stage">
+    <div id="ring"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="45"/><circle id="arc" cx="50" cy="50" r="45"/></svg><div id="num"></div></div>
+    <div id="msg"></div><div id="sub"></div><div id="reveal"></div>
+  </div>
+  <div id="coins"></div>
+  <button id="bid">Pick a coin</button>
+</section>
+</main>
+
+<div id="end" hidden><div id="card">
+  <div id="emoji"></div><h1 id="endMsg"></h1><p class="dim" id="endSub"></p>
+  <button id="again">Play again</button>
+</div></div>
+
+<script>
+const $ = id => document.getElementById(id);
+let ws, st = null, sel = null, deadline = 0, dead = false, wasMine = false, nextTxt = '';
+const saved = () => { try { return JSON.parse(localStorage.getItem('cb')); } catch (e) { return null; } };
+const send = o => { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); };
+const show = id => ['lobby', 'wait', 'game'].forEach(x => { $(x).hidden = x !== id; });
+const pips = n => Array.from({ length: 4 }, (_, i) => '<i class="' + (i < n ? 'on' : '') + '"></i>').join('');
+const qc = new URLSearchParams(location.search).get('c');
+if (qc) $('join').value = qc.slice(0, 4).toUpperCase();
+
+function connect() {
+  ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host);
+  ws.onopen = () => {
+    $('net').hidden = true;
+    const s = saved();
+    if (s) send({ t: 'join', code: s.code, token: s.token }); else show('lobby');
+  };
+  ws.onclose = () => {
+    if (dead) return;
+    $('net').hidden = false; $('net').textContent = 'Reconnecting…';
+    setTimeout(connect, 1500);
+  };
+  ws.onmessage = e => {
+    const m = JSON.parse(e.data);
+    if (m.t === 'joined') localStorage.setItem('cb', JSON.stringify({ code: m.code, token: m.token }));
+    else if (m.t === 'err') {
+      if (m.fatal) {
+        dead = true;
+        document.body.innerHTML = '<main><h1>' + m.m + '</h1><button onclick="location.reload()">Use this window</button></main>';
+        return;
+      }
+      if (m.reset) { localStorage.removeItem('cb'); st = null; $('end').hidden = true; show('lobby'); }
+      $('err').textContent = m.m;
+    } else if (m.t === 'state') { st = m; deadline = Date.now() + m.left; sel = null; draw(); }
+  };
+}
+
+function paint() {
+  [...$('coins').children].forEach((b, i) => b.classList.toggle('sel', i === sel));
+  const mine = st.phase === 'bidding' && st.turn === 'you';
+  $('bid').disabled = !mine || sel === null;
+  $('bid').textContent = !mine ? 'Not your turn' : sel === null ? 'Pick a coin' : 'Bid ' + st.coins[sel];
+}
+
+function draw() {
+  if (st.phase === 'waiting') { $('code').textContent = st.code; $('end').hidden = true; return show('wait'); }
+  show('game');
+  const o = st.over, btw = st.phase === 'between', L = st.last;
+  const mine = st.phase === 'bidding' && st.turn === 'you';
+  $('who').textContent = 'You are player ' + st.you;
+  $('round').textContent = o ? 'Game over' : st.round ? 'Round ' + st.round + ' / ' + st.rounds : 'Get ready';
+  $('prog').style.width = (st.round / st.rounds * 100) + '%';
+  $('tkY').textContent = st.tokens.you; $('tkO').textContent = st.tokens.opp;
+  $('skY').innerHTML = pips(st.skips.you); $('skO').innerHTML = pips(st.skips.opp);
+  $('pY').classList.toggle('turn', mine);
+  $('pO').classList.toggle('turn', st.phase === 'bidding' && st.turn === 'opp');
+
+  let msg = 'Game over', sub = '', rev = '', tokenHtml = '';
+  nextTxt = st.first === 'you' ? 'you bid first' : 'your opponent bids first';
+  if (btw && L) {
+    const me = L.winner === 'you';
+    msg = me ? 'You won round ' + L.round + '!' : 'Opponent won round ' + L.round;
+    rev = L.tie ? 'Tie at ' + L.bid + ': ' + (me ? 'you take' : 'your opponent takes') + ' the token as first bidder'
+      : (me ? 'You' : 'Your opponent') + ' won this token with a ' + L.bid;
+    tokenHtml = '<div class="token ' + (me ? 'you' : 'opp') + '"><i>★</i><div class="coin">' + L.bid + '</div></div>';
+    const w = $(me ? 'tkY' : 'tkO'); w.classList.remove('bump'); void w.offsetWidth; w.classList.add('bump');
+  } else if (btw) {
+    msg = 'Game starting…';
+  } else if (mine) {
+    msg = 'Your turn to bid!';
+    sub = st.first === 'you' ? 'You bid first — ties go to you' : 'Opponent has bid — ties go to them';
+  } else if (st.phase === 'bidding') {
+    msg = st.first === 'you' ? 'You have bid. Waiting for opponent…' : 'Opponent is choosing…';
+  }
+  $('msg').textContent = msg; $('msg').className = mine ? 'mine' : '';
+  $('sub').textContent = sub; $('reveal').textContent = rev; $('num').innerHTML = tokenHtml;
+  if (mine && !wasMine && navigator.vibrate) navigator.vibrate(80);
+  wasMine = mine;
+
+  $('coins').innerHTML = '';
+  st.coins.forEach((v, i) => {
+    const b = document.createElement('button');
+    b.textContent = v; b.disabled = !mine;
+    b.onclick = () => { sel = i; paint(); };
+    $('coins').appendChild(b);
+  });
+  $('coins').hidden = $('bid').hidden = !!o;
+  paint();
+
+  $('end').hidden = !o;
+  if (o) {
+    $('emoji').textContent = o.result === 'win' ? '🏆' : o.result === 'lose' ? '😔' : '🤝';
+    $('endMsg').textContent = o.result === 'win' ? 'You win!' : o.result === 'lose' ? 'You lose' : "It's a draw";
+    $('endSub').textContent = (o.elim ? (o.elim === 'you' ? 'You reached 5 skips. ' : 'Your opponent reached 5 skips. ') : '') +
+      'Final tokens: ' + st.tokens.you + ' – ' + st.tokens.opp;
+  }
+}
+
+$('create').onclick = () => { $('err').textContent = ''; send({ t: 'create' }); };
+$('joinBtn').onclick = () => {
+  const code = $('join').value.toUpperCase().trim(), s = saved();
+  $('err').textContent = '';
+  send({ t: 'join', code, token: s && s.code === code ? s.token : undefined });
+};
+$('bid').onclick = () => { if (sel !== null) { send({ t: 'bid', coin: st.coins[sel] }); $('bid').disabled = true; } };
+$('again').onclick = () => { localStorage.removeItem('cb'); location.reload(); };
+$('share').onclick = async () => {
+  const url = location.origin + '/?c=' + st.code;
+  try {
+    if (navigator.share) await navigator.share({ title: 'Coin Bidding Game', text: 'Join my game! Code: ' + st.code, url });
+    else { await navigator.clipboard.writeText(url); $('share').textContent = 'Link copied!'; }
+  } catch (e) {}
+};
+
+setInterval(() => {
+  if (!st || st.phase === 'waiting') return;
+  const live = st.phase === 'bidding' && st.turn === 'you', btw = st.phase === 'between';
+  const left = Math.max(0, deadline - Date.now());
+  $('ring').style.visibility = live || btw ? 'visible' : 'hidden';
+  $('arc').style.strokeDashoffset = 283 * (1 - Math.min(1, left / (st.total || 20000)));
+  $('arc').setAttribute('class', btw ? 'wait' : left < 5000 ? 'low' : '');
+  const n = Math.ceil(left / 1000);
+  if (live || (btw && !st.last)) $('num').textContent = n;
+  if (btw) $('sub').textContent = (st.round ? 'Next round' : 'Round 1') + ' in ' + n + 's — ' + nextTxt;
+}, 100);
+connect();
+</script></body></html>
