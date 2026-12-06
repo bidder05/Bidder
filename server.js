@@ -3,7 +3,7 @@ const http = require('http'), fs = require('fs'), path = require('path'), crypto
 const { WebSocketServer } = require('ws');
 
 const PORT = process.env.PORT || 3000;
-const BID_MS = 10000, PAUSE_MS = 10000, ROUNDS = 21, MAX_SKIPS = 4;
+const BID_MS = +process.env.BID_MS || 10000, PAUSE_MS = +process.env.PAUSE_MS || 10000, ROUNDS = 21, MAX_SKIPS = 4;
 const rooms = new Map();
 
 const server = http.createServer((req, res) => {
