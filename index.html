@@ -1,119 +1,144 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0d2b22">
-<title>Coin Bidding Game</title>
+<meta name="theme-color" content="#0B0D12">
+<title>Bidder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;500;600&family=Manrope:wght@600;700&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
-body{margin:0;min-height:100vh;font-family:system-ui,sans-serif;color:#f4f1e6;text-align:center;background:radial-gradient(ellipse at 50% 0,#217a54,#0d2b22 65%) fixed}
-main{max-width:480px;margin:0 auto;padding:14px 14px 28px}
-h1{font-size:28px;margin:8px 0;color:#ffd54a;text-shadow:0 2px 0 #0006}
-button,input{font:inherit;border:0;border-radius:14px;padding:12px;width:100%;margin:6px 0}
-button{background:linear-gradient(#ffd54a,#e0a100);color:#4a3000;font-weight:800;font-size:18px;min-height:54px;box-shadow:0 4px 0 #8a5a00}
-button:active{transform:translateY(3px);box-shadow:0 1px 0 #8a5a00}
-button:disabled{background:#3b4a43;color:#8a9a92;box-shadow:none}
-button.alt{background:#ffffff1a;color:#f4f1e6;box-shadow:none}
-input{background:#0006;color:#fff;text-align:center;font-size:30px;letter-spacing:8px;text-transform:uppercase;border:2px solid #fff3}
-.dim{color:#a9c4b8}.err{color:#ff8a8a;min-height:1.4em}
-#net{background:#b45309;border-radius:10px;padding:6px;margin-bottom:8px}
-.logo{font-size:64px}
-details{background:#0004;border-radius:12px;padding:8px 12px;margin-top:14px;text-align:left;font-size:14px;line-height:1.5}
-summary{cursor:pointer;font-weight:700}
-.code{font-size:64px;font-weight:900;letter-spacing:10px;color:#ffd54a;margin:14px 0}
-.top{display:flex;justify-content:space-between;font-size:14px;color:#a9c4b8}
-.bar{height:6px;background:#0005;border-radius:3px;margin:6px 0 12px;overflow:hidden}
-.bar i{display:block;height:100%;width:0;background:#ffd54a;transition:width .4s}
-.panels{display:flex;gap:10px}
-.panel{flex:1;background:#0005;border:2px solid #fff1;border-radius:16px;padding:8px}
-.panel.turn{border-color:#ffd54a;box-shadow:0 0 14px #ffd54a66}
-.panel small{display:block;letter-spacing:1px;color:#a9c4b8;font-size:12px}
-.score{font-size:40px;font-weight:900;line-height:1.1}
-.pips i{display:inline-block;width:12px;height:12px;border-radius:50%;background:#ffffff26;margin:2px 3px}
-.pips i.on{background:#ff5d5d}
-#stage{margin:14px 0 8px;min-height:240px}
-#ring{position:relative;width:120px;height:120px;margin:0 auto}
-#ring svg{width:100%;height:100%;transform:rotate(-90deg)}
-#ring circle{fill:none;stroke-width:8}
-#ring .bg{stroke:#0006}
-#arc{stroke:#4ade80;stroke-linecap:round;stroke-dasharray:283;transition:stroke-dashoffset .2s linear}
-#arc.low{stroke:#ff5d5d}#arc.wait{stroke:#60a5fa}
-#num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:900}
-#msg{font-size:22px;font-weight:800;margin:10px 0 2px}
-#msg.mine{color:#4ade80;animation:pulse 1s infinite}
-#sub{color:#a9c4b8;font-size:15px;min-height:1.3em}
-#reveal{margin:8px 0;font-size:16px;font-weight:700;min-height:1.3em}
-.coin,#coins button{background:radial-gradient(circle at 32% 26%,#fff6c2,#f5b301 48%,#b37700);color:#5a3a00;border:3px solid #ffe08a;border-radius:50%;font-weight:900}
-.coin{display:flex;align-items:center;justify-content:center}
-.token{position:relative;width:88px;height:88px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:conic-gradient(#7c3aed,#22d3ee,#7c3aed,#22d3ee,#7c3aed);box-shadow:0 5px 0 #3b1d8a,0 8px 18px #000a;animation:pop .6s}
-.token::before{content:"";position:absolute;inset:7px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#4c1d95,#1e1b4b);border:2px dashed #fff6}
-.token i{position:absolute;top:-9px;font-style:normal;font-size:20px;color:#ffd54a;text-shadow:0 1px 3px #000}
-.token .coin{position:relative;width:46px;height:46px;font-size:22px;box-shadow:0 2px 0 #8a5a00}
-.token.you{filter:drop-shadow(0 0 12px #4ade80)}.token.opp{filter:drop-shadow(0 0 12px #ff8a5d)}
-.bump{animation:bump .7s}
-@keyframes bump{50%{transform:scale(1.6);color:#ffd54a}}
-#coins{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:14px 10px;margin:14px 0 10px}
-#coins button{aspect-ratio:1;font-size:24px;padding:0;margin:0;min-height:0;box-shadow:0 4px 0 #8a5a00,0 6px 10px #0006;transition:transform .12s}
-#coins button.sel{transform:translateY(-9px) scale(1.1);box-shadow:0 0 0 4px #fff9,0 0 20px #ffd54a}
-#coins button:disabled{filter:grayscale(.7) brightness(.65)}
-#end{position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;padding:20px;animation:fade .4s}
-#card{background:#12392c;border:2px solid #ffd54a;border-radius:20px;padding:24px;width:100%;max-width:340px}
-#emoji{font-size:72px}
-@keyframes pulse{50%{opacity:.6}}
-@keyframes pop{0%{transform:scale(0) rotate(-120deg)}70%{transform:scale(1.2)}100%{transform:scale(1)}}
+html,body{margin:0}
+body{min-height:100dvh;font-family:Manrope,system-ui,sans-serif;color:#EDEAE3;text-align:center;background-color:#0B0D12;background-image:radial-gradient(70% 38% at 50% 46%,rgba(201,162,90,.10),transparent 70%),radial-gradient(120% 70% at 50% 0%,#1C2029 0%,#0B0D12 55%,#050608 100%);background-attachment:fixed}
+button,input{font:inherit;border:0;margin:0}
+.screen{max-width:430px;min-height:100dvh;margin:0 auto;padding:28px 24px;display:flex;flex-direction:column;gap:22px}
+.panel{border:1px solid rgba(201,162,90,.22);border-radius:22px;background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.012));box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 22px 44px rgba(0,0,0,.5)}
+.gold{height:56px;width:100%;border-radius:28px;background:linear-gradient(180deg,#FBF1D3 0%,#E0BD72 24%,#C9A25A 56%,#8A6A2E 100%);box-shadow:0 12px 26px rgba(201,162,90,.28),inset 0 1px 0 rgba(255,255,255,.6),inset 0 -2px 0 rgba(0,0,0,.25);color:#0A0C10;font:700 13px Manrope,sans-serif;letter-spacing:.24em;text-transform:uppercase}
+.gold:disabled{background:linear-gradient(#3a3f4a,#262a33);color:#7F8794;box-shadow:none}
+.gold:active:not(:disabled){transform:translateY(2px)}
+.gold.ghost{background:transparent;border:1px solid rgba(201,162,90,.5);color:#E6C97F;box-shadow:none}
+.gt,.ord,.who{background-clip:text;-webkit-background-clip:text;color:transparent}
+.gt{background-image:linear-gradient(#FFF3CF,#C9A25A 62%,#8A6A2E)}
+h1{font:300 60px/1 'Cormorant Garamond',Georgia,serif;margin:18px 0 6px}
+.dim{color:#7F8794;font-size:14px}.err{color:#F27C77;min-height:1.4em;font-size:14px}
+#join{width:100%;height:56px;border-radius:16px;background:rgba(0,0,0,.35);border:1px solid rgba(201,162,90,.35);color:#F7E9C0;font:500 30px 'Cormorant Garamond',Georgia,serif;letter-spacing:.3em;text-align:center;text-transform:uppercase;margin:6px 0}
+.code{font:300 76px/1 'Cormorant Garamond',Georgia,serif;letter-spacing:.12em;margin:18px 0}
+details{margin-top:18px;padding:10px 14px;text-align:left;font-size:13px;line-height:1.55;color:#9AA3B2}
+summary{cursor:pointer;font-weight:700;color:#C9A25A}
+#net{position:fixed;top:0;left:0;right:0;z-index:5;padding:8px;background:#8A6A2E;color:#fff;font-size:13px}
+/* game screen */
+.board{flex:1;min-height:480px;display:grid;grid-template-columns:112px 1fr}
+.lobbies{display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:18px 6px;border-right:1px solid rgba(201,162,90,.18)}
+.lobby{display:flex;flex-direction:column;align-items:center;gap:12px}
+.lab{font:600 9px/1.5 Manrope,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#7F8794}
+.won{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;min-height:20px;font-size:10px;color:#7F8794}
+.tk{display:inline-block;width:20px;height:20px;border-radius:50%;background:radial-gradient(circle,#E9EEF5 0 1.6px,transparent 2px),radial-gradient(circle,#0B0D12 0 5px,#3E4857 5.5px 6.8px,transparent 7.2px),conic-gradient(from 200deg,#F4F7FB,#8C9AAE,#566173,#8C9AAE,#F4F7FB);box-shadow:0 3px 6px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.4)}
+.tk.au{width:24px;height:24px;background:radial-gradient(circle,#F7E9C0 0 2px,transparent 2.5px),radial-gradient(circle,#0B0D12 0 6px,#6B4C1E 6.5px 8px,transparent 8.5px),conic-gradient(from 200deg,#FBF1D3,#C9A25A,#7D5A26,#C9A25A,#FBF1D3);box-shadow:0 3px 6px rgba(0,0,0,.65),inset 0 0 0 1px rgba(255,255,255,.4)}
+.rim{width:76px;height:76px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.rim.r{background:repeating-conic-gradient(#F27C77 0 5deg,#8E1F2A 5deg 10deg);box-shadow:0 6px 14px rgba(0,0,0,.55),0 0 24px rgba(232,90,90,.30)}
+.rim.g{background:repeating-conic-gradient(#6FD39A 0 5deg,#14633A 5deg 10deg);box-shadow:0 6px 14px rgba(0,0,0,.55),0 0 24px rgba(47,191,113,.30)}
+.face{--p:100%;position:relative;width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.face.r{background:radial-gradient(circle at 35% 30%,#FFB4AE,#D64545 55%,#8E1F2A);box-shadow:inset 0 0 0 2px #6B1520,inset 0 0 0 5px rgba(255,200,196,.45);color:#2A0508}
+.face.g{background:radial-gradient(circle at 35% 30%,#B8F0C8,#2FA866 55%,#14633A);box-shadow:inset 0 0 0 2px #0F4A2A,inset 0 0 0 5px rgba(184,240,200,.45);color:#052614}
+.face.low{animation:pulse .6s infinite}
+.hash{font:600 32px/1 'Cormorant Garamond',Georgia,serif;text-shadow:0 1px 0 rgba(255,255,255,.35)}
+.wt{font:600 11px/1.1 Manrope,sans-serif;display:flex;flex-direction:column;align-items:center}
+.wt span{font:700 18px/.5 Georgia,serif;letter-spacing:.06em}
+.tm{font:600 30px/1 'Cormorant Garamond',Georgia,serif}
+.arc{position:absolute;inset:4px;border-radius:50%;background:conic-gradient(#052614 0 var(--p),rgba(5,38,20,.18) var(--p));-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px))}
+.skips{display:flex;align-items:center;gap:6px}
+.skips>span:first-child{font:600 9px/1 Manrope,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#7F8794}
+.dots{display:flex;gap:5px}
+.d{display:block;width:8px;height:8px;border-radius:50%;border:1.5px solid #8C9AAE}
+.d.on{background:#8C9AAE}
+.stage{position:relative;display:flex;align-items:center;justify-content:center;min-width:0}
+.coming{position:absolute;top:18px;left:12px;right:12px;display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.bigtk{position:relative;width:min(204px,100%);aspect-ratio:1;border-radius:50%;container-type:inline-size;background:conic-gradient(from 200deg,#FBF1D3,#C9A25A,#7D5A26,#E6C97F,#8A6A2E,#FBF1D3);box-shadow:0 22px 44px rgba(0,0,0,.6),0 0 46px rgba(201,162,90,.22),inset 0 0 0 1px rgba(255,255,255,.35)}
+.bezel{position:absolute;inset:4.4%;border-radius:50%;background:conic-gradient(from 0deg,#F7E9C0,#C9A25A 50%,#F7E9C0);box-shadow:inset 0 2px 6px rgba(0,0,0,.7),0 0 0 1px rgba(0,0,0,.45)}
+.inner{position:absolute;inset:5.4%;border-radius:50%;background:radial-gradient(circle at 50% 28%,#232835,#0B0D12 72%);box-shadow:inset 0 4px 14px rgba(0,0,0,.8),0 0 0 1px rgba(201,162,90,.35);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.ord{font:300 104px/.9 'Cormorant Garamond',Georgia,serif;font-size:51cqw;background-image:linear-gradient(#FFF3CF,#C9A25A 62%,#8A6A2E)}
+.ord span{display:inline-block;vertical-align:top;margin:16px 0 0 2px;font-size:34px;line-height:1}
+.who{font:300 76px/.9 'Cormorant Garamond',Georgia,serif;font-size:37cqw}
+.who.g{background-image:linear-gradient(#D9FBE6,#2FBF71 62%,#14633A)}
+.who.r{background-image:linear-gradient(#FFD9D6,#E85A5A 62%,#8E1F2A)}
+.cap{font:600 10px/1 Manrope,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#C9A25A}
+.sm{font:600 10px/1.3 Manrope,sans-serif;color:#9AA3B2}
+.hand{padding:16px 14px}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px 0;justify-items:center}
+.c{width:56px;height:56px;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.35);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 12px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.4),inset 0 -3px 6px rgba(0,0,0,.22)}
+.c b{font:500 24px/1 'Cormorant Garamond',Georgia,serif;text-shadow:0 1px 0 rgba(255,255,255,.3)}
+.c.g{background:radial-gradient(circle at 35% 28%,#9BEBBD,#2FBF71 48%,#1E9A5B);color:#052614}
+.c.r{background:radial-gradient(circle at 35% 28%,#F8AAA6,#E85A5A 48%,#B8404A);color:#2A0508}
+.c.sel{box-shadow:0 0 0 2px #0B0D12,0 0 0 4px #C9A25A,0 0 22px rgba(201,162,90,.5),0 6px 12px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.4),inset 0 -3px 6px rgba(0,0,0,.22)}
+.c:disabled{opacity:.5}
+#end{position:fixed;inset:0;z-index:4;background:rgba(5,6,8,.84);display:flex;align-items:center;justify-content:center;padding:24px;animation:fade .4s}
+#card{width:100%;max-width:340px;padding:30px 24px;display:flex;flex-direction:column;gap:12px;background-color:#12151c}
+#endMsg{font-size:64px;margin:0}
+@keyframes pulse{50%{opacity:.65}}
 @keyframes fade{from{opacity:0}}
-</style></head><body><main>
+</style></head><body>
 <div id="net">Connecting…</div>
 
-<section id="lobby" hidden>
-  <div class="logo">🪙</div>
-  <h1>Coin Bidding Game</h1>
-  <p class="dim">Outbid your friend over 21 rounds.</p>
-  <button id="create">Create a new game</button>
-  <p class="dim">or join with a code</p>
+<section id="lobby" class="screen" hidden>
+  <h1 class="gt">Bidder</h1>
+  <p class="dim" style="margin:0 0 18px">Outbid your friend over 21 rounds.</p>
+  <button id="create" class="gold">Create a game</button>
+  <p class="dim" style="margin:6px 0 0">or join with a code</p>
   <input id="join" maxlength="4" placeholder="CODE" autocapitalize="characters" autocomplete="off">
-  <button id="joinBtn" class="alt">Join game</button>
+  <button id="joinBtn" class="gold ghost">Join game</button>
   <p id="err" class="err"></p>
-  <details><summary>How to play</summary>
-    Each round, one token is up for grabs. Secretly pick one of your coins to bid. The higher coin wins the token, and every coin can be used only once. The first bidder swaps every round (after a tie, the same player goes first again), and a tie is won by the first bidder. You have 20 seconds per bid. If time runs out, your smallest coin is played and it counts as a skip. A 5th skip loses the game. After round 21, the most tokens wins.
+  <details class="panel"><summary>How to play</summary>
+    Each round, one token is up for grabs. Secretly pick one of your coins to bid. The higher coin wins the token, and every coin can be used only once. The first bidder swaps every round (after a tie, the same player goes first again), and a tie is won by the first bidder. You have 10 seconds per bid. If time runs out, your smallest coin is played and it counts as a skip. A 5th skip loses the game. After round 21, the most tokens wins.
   </details>
 </section>
 
-<section id="wait" hidden>
-  <h1>Invite your friend</h1>
-  <div class="code" id="code"></div>
-  <button id="share">Share invite link</button>
+<section id="wait" class="screen" hidden>
+  <h1 class="gt">Invite your friend</h1>
+  <div class="code gt" id="code"></div>
+  <button id="share" class="gold">Share invite link</button>
   <p class="dim">Waiting for your friend to join…</p>
 </section>
 
-<section id="game" hidden>
-  <div class="top"><span id="who"></span><span id="round"></span></div>
-  <div class="bar"><i id="prog"></i></div>
-  <div class="panels">
-    <div class="panel" id="pY"><small>YOU</small><div class="score" id="tkY">0</div><small>tokens</small><div class="pips" id="skY"></div><small>skips</small></div>
-    <div class="panel" id="pO"><small>OPPONENT</small><div class="score" id="tkO">0</div><small>tokens</small><div class="pips" id="skO"></div><small>skips</small></div>
+<section id="game" class="screen" hidden>
+  <div class="board panel">
+    <div class="lobbies">
+      <div class="lobby">
+        <span class="lab">Party's Lobby</span>
+        <div class="won" id="wO"></div>
+        <div class="rim r"><div class="face r" id="cO"></div></div>
+        <div class="skips"><span>Skips</span><span class="dots" id="skO"></span></div>
+      </div>
+      <div class="lobby">
+        <span class="lab">Your Lobby</span>
+        <div class="won" id="wY"></div>
+        <div class="rim g"><div class="face g" id="cY"></div></div>
+        <div class="skips"><span>Skips</span><span class="dots" id="skY"></span></div>
+      </div>
+    </div>
+    <div class="stage">
+      <div class="coming" id="coming"></div>
+      <div class="bigtk"><div class="bezel"><div class="inner" id="tkIn"></div></div></div>
+    </div>
   </div>
-  <div id="stage">
-    <div id="ring"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="45"/><circle id="arc" cx="50" cy="50" r="45"/></svg><div id="num"></div></div>
-    <div id="msg"></div><div id="sub"></div><div id="reveal"></div>
-  </div>
-  <div id="coins"></div>
-  <button id="bid">Pick a coin</button>
+  <div class="hand panel"><div class="grid" id="coins"></div></div>
+  <button id="bid" class="gold" type="button">Select a coin</button>
 </section>
-</main>
 
-<div id="end" hidden><div id="card">
-  <div id="emoji"></div><h1 id="endMsg"></h1><p class="dim" id="endSub"></p>
-  <button id="again">Play again</button>
+<div id="end" hidden><div id="card" class="panel">
+  <h1 id="endMsg" class="gt"></h1><p class="dim" id="endSub" style="margin:0"></p>
+  <button id="again" class="gold">Play again</button>
 </div></div>
 
 <script>
 const $ = id => document.getElementById(id);
-let ws, st = null, sel = null, deadline = 0, dead = false, wasMine = false, nextTxt = '';
+let ws, st = null, sel = null, deadline = 0, dead = false, wasMine = false;
 const saved = () => { try { return JSON.parse(localStorage.getItem('cb')); } catch (e) { return null; } };
 const send = o => { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); };
 const show = id => ['lobby', 'wait', 'game'].forEach(x => { $(x).hidden = x !== id; });
-const pips = n => Array.from({ length: 4 }, (_, i) => '<i class="' + (i < n ? 'on' : '') + '"></i>').join('');
+const suf = n => (n % 100 > 10 && n % 100 < 14) ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th';
+const dots = n => Array.from({ length: 4 }, (_, i) => '<i class="d' + (i < n ? ' on' : '') + '"></i>').join('');
+const discs = (n, c) => n ? ('<i class="tk ' + c + '"></i>').repeat(n) : '0';
+const F = { hash: '<b class="hash">#</b>', wait: '<b class="wt">Waiting<span>.....</span></b>', time: '<i class="arc"></i><b class="tm"></b>', none: '' };
 const qc = new URLSearchParams(location.search).get('c');
 if (qc) $('join').value = qc.slice(0, 4).toUpperCase();
 
@@ -135,7 +160,7 @@ function connect() {
     else if (m.t === 'err') {
       if (m.fatal) {
         dead = true;
-        document.body.innerHTML = '<main><h1>' + m.m + '</h1><button onclick="location.reload()">Use this window</button></main>';
+        document.body.innerHTML = '<main class="screen"><h1 class="gt">' + m.m + '</h1><button class="gold" onclick="location.reload()">Use this window</button></main>';
         return;
       }
       if (m.reset) { localStorage.removeItem('cb'); st = null; $('end').hidden = true; show('lobby'); }
@@ -145,63 +170,60 @@ function connect() {
 }
 
 function paint() {
-  [...$('coins').children].forEach((b, i) => b.classList.toggle('sel', i === sel));
-  const mine = st.phase === 'bidding' && st.turn === 'you';
+  const bid = st.phase === 'bidding', mine = bid && st.turn === 'you';
+  [...$('coins').children].forEach(b => b.classList.toggle('sel', Number(b.textContent) === sel));
   $('bid').disabled = !mine || sel === null;
-  $('bid').textContent = !mine ? 'Not your turn' : sel === null ? 'Pick a coin' : 'Bid ' + st.coins[sel];
+  $('bid').textContent = mine ? (sel === null ? 'Select a coin' : 'Place bid · ' + sel) : bid ? "Waiting for party" : 'Next round soon';
 }
 
 function draw() {
   if (st.phase === 'waiting') { $('code').textContent = st.code; $('end').hidden = true; return show('wait'); }
   show('game');
-  const o = st.over, btw = st.phase === 'between', L = st.last;
-  const mine = st.phase === 'bidding' && st.turn === 'you';
-  $('who').textContent = 'You are player ' + st.you;
-  $('round').textContent = o ? 'Game over' : st.round ? 'Round ' + st.round + ' / ' + st.rounds : 'Get ready';
-  $('prog').style.width = (st.round / st.rounds * 100) + '%';
-  $('tkY').textContent = st.tokens.you; $('tkO').textContent = st.tokens.opp;
-  $('skY').innerHTML = pips(st.skips.you); $('skO').innerHTML = pips(st.skips.opp);
-  $('pY').classList.toggle('turn', mine);
-  $('pO').classList.toggle('turn', st.phase === 'bidding' && st.turn === 'opp');
+  const o = st.over, btw = st.phase === 'between', bid = st.phase === 'bidding', L = st.last;
+  const mine = bid && st.turn === 'you', theirs = bid && st.turn === 'opp', done = (btw && !!L) || !!o;
+  const youBid = done || (bid && st.first === 'you' && st.turn === 'opp');
+  const partyBid = done || (bid && st.first === 'opp' && st.turn === 'you');
 
-  let msg = 'Game over', sub = '', rev = '', tokenHtml = '';
-  nextTxt = st.first === 'you' ? 'you bid first' : 'your opponent bids first';
-  if (btw && L) {
+  $('wO').innerHTML = discs(st.tokens.opp, ''); $('wO').title = st.tokens.opp + ' tokens won';
+  $('wY').innerHTML = discs(st.tokens.you, ''); $('wY').title = st.tokens.you + ' tokens won';
+  $('skO').innerHTML = dots(st.skips.opp); $('skY').innerHTML = dots(st.skips.you);
+  $('cO').innerHTML = theirs ? F.wait : partyBid ? F.hash : F.none;
+  $('cY').innerHTML = mine ? F.time : youBid ? F.hash : F.none;
+  $('cY').classList.remove('low');
+  $('coming').innerHTML = discs(Math.max(0, st.rounds - st.round), 'au').replace(/^0$/, '');
+
+  let tk;
+  if (o) tk = '<span class="cap">Game Over</span>';
+  else if (btw && L) {
     const me = L.winner === 'you';
-    msg = me ? 'You won round ' + L.round + '!' : 'Opponent won round ' + L.round;
-    rev = L.tie ? 'Tie at ' + L.bid + ': ' + (me ? 'you take' : 'your opponent takes') + ' the token as first bidder'
-      : (me ? 'You' : 'Your opponent') + ' won this token with a ' + L.bid;
-    tokenHtml = '<div class="token ' + (me ? 'you' : 'opp') + '"><i>★</i><div class="coin">' + L.bid + '</div></div>';
-    const w = $(me ? 'tkY' : 'tkO'); w.classList.remove('bump'); void w.offsetWidth; w.classList.add('bump');
-  } else if (btw) {
-    msg = 'Game starting…';
-  } else if (mine) {
-    msg = 'Your turn to bid!';
-    sub = st.first === 'you' ? 'You bid first — ties go to you' : 'Opponent has bid — ties go to them';
-  } else if (st.phase === 'bidding') {
-    msg = st.first === 'you' ? 'You have bid. Waiting for opponent…' : 'Opponent is choosing…';
-  }
-  $('msg').textContent = msg; $('msg').className = mine ? 'mine' : '';
-  $('sub').textContent = sub; $('reveal').textContent = rev; $('num').innerHTML = tokenHtml;
+    tk = '<span class="cap">Bid Goes To</span><b class="who ' + (me ? 'g' : 'r') + '">' + (me ? 'You' : 'Party') + '</b>' +
+      '<span class="sm">' + (L.tie ? 'Tie at ' + L.bid + ' · first bidder wins' : 'Winning bid ' + L.bid) + '</span>' +
+      '<span class="sm">Next round in <b id="nx"></b>s</span>';
+  } else if (btw) tk = '<span class="cap">Game Starts In</span><b class="ord" id="nx"></b>';
+  else tk = '<b class="ord"' + (st.round > 9 ? ' style="font-size:40cqw"' : '') + '>' + st.round + '<span>' + suf(st.round) + '</span></b><span class="cap">Token on Bid</span>';
+  $('tkIn').innerHTML = tk;
+
   if (mine && !wasMine && navigator.vibrate) navigator.vibrate(80);
   wasMine = mine;
 
+  const cnt = {};
+  st.coins.forEach(v => { cnt[v] = (cnt[v] || 0) + 1; });
   $('coins').innerHTML = '';
-  st.coins.forEach((v, i) => {
+  Object.keys(cnt).map(Number).sort((a, b) => a - b).forEach(v => {
     const b = document.createElement('button');
-    b.textContent = v; b.disabled = !mine;
-    b.onclick = () => { sel = i; paint(); };
+    b.type = 'button'; b.className = 'c ' + (cnt[v] > 1 ? 'g' : 'r'); b.disabled = !mine;
+    b.innerHTML = '<b>' + v + '</b>';
+    b.onclick = () => { sel = v; paint(); };
     $('coins').appendChild(b);
   });
-  $('coins').hidden = $('bid').hidden = !!o;
+  $('coins').parentNode.hidden = $('bid').hidden = !!o;
   paint();
 
   $('end').hidden = !o;
   if (o) {
-    $('emoji').textContent = o.result === 'win' ? '🏆' : o.result === 'lose' ? '😔' : '🤝';
-    $('endMsg').textContent = o.result === 'win' ? 'You win!' : o.result === 'lose' ? 'You lose' : "It's a draw";
+    $('endMsg').textContent = o.result === 'win' ? 'Victory' : o.result === 'lose' ? 'Defeat' : 'Draw';
     $('endSub').textContent = (o.elim ? (o.elim === 'you' ? 'You reached 5 skips. ' : 'Your opponent reached 5 skips. ') : '') +
-      'Final tokens: ' + st.tokens.you + ' – ' + st.tokens.opp;
+      'Final tokens: You ' + st.tokens.you + ' – Party ' + st.tokens.opp;
   }
 }
 
@@ -211,26 +233,26 @@ $('joinBtn').onclick = () => {
   $('err').textContent = '';
   send({ t: 'join', code, token: s && s.code === code ? s.token : undefined });
 };
-$('bid').onclick = () => { if (sel !== null) { send({ t: 'bid', coin: st.coins[sel] }); $('bid').disabled = true; } };
+$('bid').onclick = () => { if (sel !== null) { send({ t: 'bid', coin: sel }); $('bid').disabled = true; } };
 $('again').onclick = () => { localStorage.removeItem('cb'); location.reload(); };
 $('share').onclick = async () => {
   const url = location.origin + '/?c=' + st.code;
   try {
-    if (navigator.share) await navigator.share({ title: 'Coin Bidding Game', text: 'Join my game! Code: ' + st.code, url });
+    if (navigator.share) await navigator.share({ title: 'Bidder', text: 'Join my game! Code: ' + st.code, url });
     else { await navigator.clipboard.writeText(url); $('share').textContent = 'Link copied!'; }
   } catch (e) {}
 };
 
 setInterval(() => {
   if (!st || st.phase === 'waiting') return;
-  const live = st.phase === 'bidding' && st.turn === 'you', btw = st.phase === 'between';
-  const left = Math.max(0, deadline - Date.now());
-  $('ring').style.visibility = live || btw ? 'visible' : 'hidden';
-  $('arc').style.strokeDashoffset = 283 * (1 - Math.min(1, left / (st.total || 20000)));
-  $('arc').setAttribute('class', btw ? 'wait' : left < 5000 ? 'low' : '');
-  const n = Math.ceil(left / 1000);
-  if (live || (btw && !st.last)) $('num').textContent = n;
-  if (btw) $('sub').textContent = (st.round ? 'Next round' : 'Round 1') + ' in ' + n + 's — ' + nextTxt;
+  const left = Math.max(0, deadline - Date.now()), n = Math.ceil(left / 1000);
+  const tm = document.querySelector('#cY .tm');
+  if (tm) {
+    tm.textContent = String(n).padStart(2, '0');
+    $('cY').style.setProperty('--p', (Math.min(1, left / (st.total || 10000)) * 100) + '%');
+    $('cY').classList.toggle('low', left < 3500);
+  }
+  const nx = $('nx'); if (nx) nx.textContent = n;
 }, 100);
 connect();
 </script></body></html>
