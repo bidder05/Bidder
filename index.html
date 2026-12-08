@@ -3,6 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0B0D12">
 <title>Bidder</title>
+<link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon-192.png"><link rel="apple-touch-icon" href="/icon-192.png"><meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;500;600&family=Manrope:wght@600;700&display=swap" rel="stylesheet">
 <style>
@@ -104,6 +105,7 @@ summary{cursor:pointer;font-weight:700;color:#C9A25A}
   <details class="panel"><summary>How to play</summary>
     Each round, one token is up for grabs. Secretly pick one of your coins to bid. The higher coin wins the token, and every coin can be used only once. The first bidder swaps every round (after a tie, the same player goes first again), and a tie is won by the first bidder. You have 10 seconds per bid. If time runs out, your smallest coin is played and it counts as a skip. A 5th skip loses the game. After round 21, the most tokens wins.
   </details>
+  <p class="dim" style="margin-top:22px"><a href="/privacy" style="color:#C9A25A">Privacy policy</a></p>
 </section>
 
 <section id="wait" class="screen" hidden>
@@ -210,7 +212,8 @@ function draw() {
   const normal = n => '<b class="ord"' + (n > 9 ? ' style="font-size:32cqw"' : '') + '>' + n + '<span>' + suf(n) + '</span></b><span class="cap">Token on Bid</span>';
   if (o) $('tkIn').innerHTML = '<span class="cap">Game Over</span>';
   else if (btw && L) seq();
-  else $('tkIn').innerHTML = normal(btw ? 1 : st.round);
+  else if (btw) $('tkIn').innerHTML = '<span class="cap">Game Starts In</span><b class="ord" id="nx" style="font-size:40cqw"></b><span class="sm">' + (st.first === 'you' ? 'Your' : "Party's") + ' turn to bid first</span>';
+  else $('tkIn').innerHTML = normal(st.round);
 
   if (mine && !wasMine && navigator.vibrate) navigator.vibrate(80);
   wasMine = mine;
@@ -312,4 +315,5 @@ setInterval(() => {
   const nx = $('nx'); if (nx) nx.textContent = n;
 }, 100);
 connect();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
 </script></body></html>

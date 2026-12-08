@@ -6,12 +6,20 @@ const PORT = process.env.PORT || 3000;
 const BID_MS = +process.env.BID_MS || 10000, PAUSE_MS = +process.env.PAUSE_MS || 10000, ROUNDS = 21, MAX_SKIPS = 4;
 const rooms = new Map();
 
+const T = { html: 'text/html; charset=utf-8', png: 'image/png', json: 'application/json' };
+const FILES = {
+  '/': ['index.html', T.html], '/index.html': ['index.html', T.html], '/privacy': ['privacy.html', T.html],
+  '/manifest.webmanifest': ['manifest.webmanifest', 'application/manifest+json'], '/sw.js': ['sw.js', 'text/javascript'],
+  '/icon-192.png': ['icon-192.png', T.png], '/icon-512.png': ['icon-512.png', T.png], '/icon-maskable-512.png': ['icon-maskable-512.png', T.png],
+  '/.well-known/assetlinks.json': ['assetlinks.json', T.json]
+};
 const server = http.createServer((req, res) => {
-  const u = req.url.split('?')[0];
-  if (u === '/' || u === '/index.html') {
-    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' });
-    res.end(fs.readFileSync(path.join(__dirname, 'index.html')));
-  } else { res.writeHead(404); res.end('Not found'); }
+  const f = FILES[req.url.split('?')[0]];
+  let body = null;
+  if (f) { try { body = fs.readFileSync(path.join(__dirname, f[0])); } catch (e) {} }
+  if (!body) { res.writeHead(404); return res.end('Not found'); }
+  res.writeHead(200, { 'Content-Type': f[1], 'Cache-Control': 'no-cache' });
+  res.end(body);
 });
 const wss = new WebSocketServer({ server, maxPayload: 1024 });
 
